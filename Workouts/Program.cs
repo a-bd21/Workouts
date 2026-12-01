@@ -1,9 +1,15 @@
+using Microsoft.EntityFrameworkCore;
+using Workouts.Data;
 using Workouts.Components;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddRazorComponents();
+
+builder.Services.AddDbContextFactory<WorkoutsContext>(o =>
+    o.UseSqlite("Data Source=workouts.db"));
+builder.Services.AddQuickGridEntityFrameworkAdapter();
 
 var app = builder.Build();
 
