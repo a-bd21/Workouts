@@ -4,22 +4,22 @@
 @inject IDbContextFactory<Workouts.Data.WorkoutsContext> DbFactory
 @inject NavigationManager NavigationManager
 
-<PageTitle>Details</PageTitle>
+<PageTitle>Подробиці тренування — Щоденник тренувань</PageTitle>
 
-<h1>Details</h1>
+<h1>Подробиці тренування</h1>
 
 <div>
-    <h2>Workout</h2>
     <hr />
     @if (workout is null)
     {
-        <p><em>Loading...</em></p>
+        <p><em>Завантаження...</em></p>
     }
-    else {
+    else
+    {
         <WorkoutCard Workout="workout" Caption="Подробиці тренування" />
         <div>
-            <a href="@($"/workouts/edit?id={workout.Id}")">Edit</a> |
-            <a href="@($"/workouts")">Back to List</a>
+            <a href="@($"/workouts/edit?id={workout.Id}")" class="btn btn-primary">Редагувати</a>
+            <a href="/workouts" class="btn btn-outline-secondary ms-2">Повернутися до списку</a>
         </div>
     }
 </div>
@@ -40,7 +40,7 @@
 
         if (workout is null)
         {
-            NavigationManager.NotFound();
+            NavigationManager.NavigateTo("notfound");
         }
     }
 }

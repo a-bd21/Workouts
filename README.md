@@ -41,3 +41,11 @@ classDiagram
     Exercise "1" --> "*" Workout
     Workout --> WorkoutIntensity
 ```
+
+## Знімки екрана
+
+![Перелік тренувань](docs/workouts-list.png)
+
+![Створення тренування](docs/workout-create.png)
+
+![Зведення тренувань](docs/summary.png)

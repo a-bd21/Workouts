@@ -1,93 +1,92 @@
 @page "/workouts/create"
 @using Microsoft.EntityFrameworkCore
 @using Microsoft.Data.Sqlite
-@using Microsoft.EntityFrameworkCore
 @using Workouts.Models
 @inject IDbContextFactory<Workouts.Data.WorkoutsContext> DbFactory
 @inject NavigationManager NavigationManager
 
-<PageTitle>Create</PageTitle>
+<PageTitle>Нове тренування — Щоденник тренувань</PageTitle>
 
-<h1>Create</h1>
+<h1>Нове тренування</h1>
 
-<h2>Workout</h2>
 <hr />
 <div class="row">
-    <div class="col-md-4">
+    <div class="col-md-6">
         <EditForm method="post" Model="Workout" OnValidSubmit="AddWorkout" FormName="create" Enhance>
             <DataAnnotationsValidator />
-            <ValidationSummary class="text-danger" role="alert"/>
+
             @if (error is not null)
             {
                 <div class="alert alert-danger">@error</div>
             }
+
+            <ValidationSummary class="text-danger" role="alert" />
+
             <div class="mb-3">
-                <label for="title" class="form-label">Title:</label> 
-                <InputText id="title" @bind-Value="Workout.Title" class="form-control" /> 
-                <ValidationMessage For="() => Workout.Title" class="text-danger" /> 
-            </div>        
-                <div class="mb-3">
-                <label for="sportid" class="form-label">Вид спорту:</label>
-                <InputSelect id="sportid" @bind-Value="Workout.SportId" class="form-select">
-                 @foreach (var s in sports)
-                 {
-                    <option value="@s.Id">@s.Name</option>
-                 }
-                    </InputSelect>
-                 <ValidationMessage For="() => Workout.SportId" class="text-danger" />
-                </div>
-                <div class="mb-3">
-                 <label for="exerciseid" class="form-label">Вправа:</label>
-                <InputSelect id="exerciseid" @bind-Value="Workout.ExerciseId" class="form-select">
-                   @foreach (var e in exercises)
-                   {
-                  <option value="@e.Id">@e.Name</option>
-                  }
-                     </InputSelect>
-                     <ValidationMessage For="() => Workout.ExerciseId" class="text-danger" />
+                <label for="title" class="form-label">Назва тренування:</label>
+                <InputText id="title" @bind-Value="Workout.Title" class="form-control" />
+                <ValidationMessage For="() => Workout.Title" class="text-danger" />
             </div>
             <div class="mb-3">
-                <label for="performedon" class="form-label">PerformedOn:</label> 
-                <InputDate id="performedon" @bind-Value="Workout.PerformedOn" class="form-control" /> 
-                <ValidationMessage For="() => Workout.PerformedOn" class="text-danger" /> 
-            </div>        
+                <label for="sportid" class="form-label">Вид спорту:</label>
+                <InputSelect id="sportid" @bind-Value="Workout.SportId" class="form-select">
+                    @foreach (var s in sports)
+                    {
+                        <option value="@s.Id">@s.Name</option>
+                    }
+                </InputSelect>
+                <ValidationMessage For="() => Workout.SportId" class="text-danger" />
+            </div>
             <div class="mb-3">
-                <label for="durationminutes" class="form-label">DurationMinutes:</label> 
-                <InputNumber id="durationminutes" @bind-Value="Workout.DurationMinutes" class="form-control" /> 
-                <ValidationMessage For="() => Workout.DurationMinutes" class="text-danger" /> 
-            </div>        
+                <label for="exerciseid" class="form-label">Вправа:</label>
+                <InputSelect id="exerciseid" @bind-Value="Workout.ExerciseId" class="form-select">
+                    @foreach (var e in exercises)
+                    {
+                        <option value="@e.Id">@e.Name</option>
+                    }
+                </InputSelect>
+                <ValidationMessage For="() => Workout.ExerciseId" class="text-danger" />
+            </div>
             <div class="mb-3">
-                <label for="warmupminutes" class="form-label">WarmupMinutes:</label> 
-                <InputNumber id="warmupminutes" @bind-Value="Workout.WarmupMinutes" class="form-control" /> 
-                <ValidationMessage For="() => Workout.WarmupMinutes" class="text-danger" /> 
-            </div>        
+                <label for="performedon" class="form-label">Дата проведення:</label>
+                <InputDate id="performedon" @bind-Value="Workout.PerformedOn" class="form-control" />
+                <ValidationMessage For="() => Workout.PerformedOn" class="text-danger" />
+            </div>
             <div class="mb-3">
-                <label for="distancekm" class="form-label">DistanceKm:</label> 
-                <InputNumber id="distancekm" @bind-Value="Workout.DistanceKm" class="form-control" /> 
-                <ValidationMessage For="() => Workout.DistanceKm" class="text-danger" /> 
-            </div>        
+                <label for="durationminutes" class="form-label">Тривалість, хв:</label>
+                <InputNumber id="durationminutes" @bind-Value="Workout.DurationMinutes" class="form-control" />
+                <ValidationMessage For="() => Workout.DurationMinutes" class="text-danger" />
+            </div>
             <div class="mb-3">
-                <label for="intensity" class="form-label">Intensity:</label> 
+                <label for="warmupminutes" class="form-label">Розминка, хв:</label>
+                <InputNumber id="warmupminutes" @bind-Value="Workout.WarmupMinutes" class="form-control" />
+                <ValidationMessage For="() => Workout.WarmupMinutes" class="text-danger" />
+            </div>
+            <div class="mb-3">
+                <label for="distancekm" class="form-label">Дистанція, км (необов'язково):</label>
+                <InputNumber id="distancekm" @bind-Value="Workout.DistanceKm" class="form-control" />
+                <ValidationMessage For="() => Workout.DistanceKm" class="text-danger" />
+            </div>
+            <div class="mb-3">
+                <label for="intensity" class="form-label">Інтенсивність:</label>
                 <InputSelect id="intensity" @bind-Value="Workout.Intensity" class="form-select">
-                 @foreach (var value in Enum.GetValues<WorkoutIntensity>())
-                {
-                <option value="@value">@value</option>
-                }
-                </InputSelect> 
-                <ValidationMessage For="() => Workout.Intensity" class="text-danger" /> 
-            </div>        
+                    @foreach (var value in Enum.GetValues<WorkoutIntensity>())
+                    {
+                        <option value="@value">@value</option>
+                    }
+                </InputSelect>
+                <ValidationMessage For="() => Workout.Intensity" class="text-danger" />
+            </div>
             <div class="mb-3">
-                <label for="notes" class="form-label">Notes:</label> 
-                <InputText id="notes" @bind-Value="Workout.Notes" class="form-control" /> 
-                <ValidationMessage For="() => Workout.Notes" class="text-danger" /> 
-            </div>        
-            <button type="submit" class="btn btn-primary">Create</button>
+                <label for="notes" class="form-label">Нотатки:</label>
+                <InputText id="notes" @bind-Value="Workout.Notes" class="form-control" />
+                <ValidationMessage For="() => Workout.Notes" class="text-danger" />
+            </div>
+
+            <button type="submit" class="btn btn-primary">Зберегти</button>
+            <a href="/workouts" class="btn btn-outline-secondary ms-2">Повернутися до списку</a>
         </EditForm>
     </div>
-</div>
-
-<div>
-    <a href="/workouts">Back to List</a>
 </div>
 
 @code {
@@ -115,6 +114,7 @@
             error = "Тривалість розминки не може перевищувати загальну тривалість тренування";
             return;
         }
+
         Workout.TitleSearch = Workout.Title.ToLowerInvariant();
 
         using var context = DbFactory.CreateDbContext();
@@ -131,6 +131,6 @@
             return;
         }
 
-        NavigationManager.NavigateTo("/workouts");
+        NavigationManager.NavigateTo("/workouts?saved=true");
     }
 }

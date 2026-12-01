@@ -5,19 +5,24 @@
 @using Workouts.Data
 @inject IDbContextFactory<Workouts.Data.WorkoutsContext> DbFactory
 
-<PageTitle>Тренування</PageTitle>
+<PageTitle>Тренування — Щоденник тренувань</PageTitle>
 
 <h1>Тренування</h1>
+
+@if (Saved)
+{
+    <div class="alert alert-success">Запис успішно збережено</div>
+}
 
 <p>
     <a href="workouts/create" class="btn btn-success">Додати тренування</a>
 </p>
 
 <form method="get" class="row g-2 mb-3">
-    <div class="col-md-4">
+    <div class="col-12 col-md-4">
         <input name="search" value="@Search" class="form-control" placeholder="Пошук за назвою тренування..." />
     </div>
-    <div class="col-md-3">
+    <div class="col-12 col-md-3">
         <select name="sportId" class="form-select">
             <option value="">Усі види спорту</option>
             @foreach (var s in sports)
@@ -26,7 +31,7 @@
             }
         </select>
     </div>
-    <div class="col-md-3">
+    <div class="col-12 col-md-3">
         <select name="sort" class="form-select">
             <option value="">За назвою (А–Я)</option>
             <option value="date" selected="@(Sort == "date")">За датою (новіші)</option>
@@ -40,37 +45,52 @@
     </div>
 </form>
 
-<QuickGrid Class="table" Items="@workouts.Skip((CurrentPage - 1) * PageSize).Take(PageSize).AsQueryable()">
-    <PropertyColumn Property="workout => workout.Title" Title="Назва" />
-    <PropertyColumn Property="workout => workout.Sport!.Name" Title="Вид спорту" />
-    <PropertyColumn Property="workout => workout.Exercise!.Name" Title="Вправа" />
-    <PropertyColumn Property="workout => workout.PerformedOn" Title="Дата" />
-    <PropertyColumn Property="workout => workout.DurationMinutes" Title="Тривалість, хв" />
-    <PropertyColumn Property="workout => workout.WarmupMinutes" Title="Розминка, хв" />
-    <PropertyColumn Property="workout => workout.DistanceKm" Title="Дистанція, км" />
-    <PropertyColumn Property="workout => workout.Intensity" Title="Інтенсивність" />
+@if (!workouts.Any())
+{
+    <div class="alert alert-info">
+        Записів ще немає.
+        <a href="/workouts/create">Додайте перше тренування</a>.
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <QuickGrid Class="table" Items="@workouts.Skip((CurrentPage - 1) * PageSize).Take(PageSize).AsQueryable()">
+            <PropertyColumn Property="workout => workout.Title" Title="Назва" />
+            <PropertyColumn Property="workout => workout.Sport!.Name" Title="Вид спорту" />
+            <PropertyColumn Property="workout => workout.Exercise!.Name" Title="Вправа" Class="d-none d-md-table-cell" />
+            <PropertyColumn Property="workout => workout.PerformedOn" Title="Дата" />
+            <PropertyColumn Property="workout => workout.DurationMinutes" Title="Тривалість, хв" />
+            <PropertyColumn Property="workout => workout.WarmupMinutes" Title="Розминка, хв" Class="d-none d-md-table-cell" />
+            <PropertyColumn Property="workout => workout.DistanceKm" Title="Дистанція, км" Class="d-none d-md-table-cell" />
+            <PropertyColumn Property="workout => workout.Intensity" Title="Інтенсивність" Class="d-none d-md-table-cell" />
 
-    <TemplateColumn Context="workout">
-        <a href="@($"workouts/edit?id={workout.Id}")">Edit</a> |
-        <a href="@($"workouts/details?id={workout.Id}")">Details</a> |
-        <a href="@($"workouts/delete?id={workout.Id}")">Delete</a>
-    </TemplateColumn>
-</QuickGrid>
+            <TemplateColumn Context="workout">
+                <a href="@($"workouts/edit?id={workout.Id}")">Редагувати</a> |
+                <a href="@($"workouts/details?id={workout.Id}")">Подробиці</a> |
+                <a href="@($"workouts/delete?id={workout.Id}")">Видалити</a>
+            </TemplateColumn>
+        </QuickGrid>
+    </div>
 
-<nav class="mt-3">
-    @if (CurrentPage > 1)
-    {
-        <a class="btn btn-outline-secondary" href="@($"workouts?page={CurrentPage - 1}&search={Search}&sportId={SportId}&sort={Sort}")">Назад</a>
-    }
-    <span class="mx-2">Сторінка @CurrentPage</span>
-    @if (workouts.Count > CurrentPage * PageSize)
-    {
-        <a class="btn btn-outline-secondary" href="@($"workouts?page={CurrentPage + 1}&search={Search}&sportId={SportId}&sort={Sort}")">Далі</a>
-    }
-</nav>
+    <nav class="mt-3">
+        @if (CurrentPage > 1)
+        {
+            <a class="btn btn-outline-secondary" href="@($"workouts?page={CurrentPage - 1}&search={Search}&sportId={SportId}&sort={Sort}")">Назад</a>
+        }
+        <span class="mx-2">Сторінка @CurrentPage</span>
+        @if (workouts.Count > CurrentPage * PageSize)
+        {
+            <a class="btn btn-outline-secondary" href="@($"workouts?page={CurrentPage + 1}&search={Search}&sportId={SportId}&sort={Sort}")">Далі</a>
+        }
+    </nav>
+}
 
 @code {
     private const int PageSize = 10;
+
+    [SupplyParameterFromQuery(Name = "saved")]
+    public bool Saved { get; set; }
 
     [SupplyParameterFromQuery]
     public int? Page { get; set; }
