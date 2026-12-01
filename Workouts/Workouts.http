@@ -1,0 +1,13 @@
+﻿@host = http://127.0.0.1:5114
+
+### Перелік тренувань
+GET http://localhost:5114/api/workouts
+
+### Одне тренування за ідентифікатором
+GET http://localhost:5114/api/workouts/1
+
+### Неіснуюче тренування (має повернути 404 Not Found)
+GET http://localhost:5114/api/workouts/99999
+
+### Зведення за видами спорту
+GET http://localhost:5114/api/summary

@@ -32,3 +32,7 @@
 -`Components/Pages/WorkoutPages/Create.razor` — завантаження довідників (`ToListAsync()`) та збереження нового запису (`SaveChangesAsync()`) виконано з `await`.
 -`Components/Pages/WorkoutPages/Edit.razor` — завантаження довідників, пошук запису (`FirstOrDefaultAsync()`) та збереження змін (`SaveChangesAsync()`) виконано асинхронно.
 -`Components/Pages/WorkoutPages/Details.razor` та `Delete.razor` — читання запису (`FirstOrDefaultAsync()`) і видалення (`SaveChangesAsync()`) виконуються асинхронно.
+
+ ЛР 11 — Перевірка вебсервісу
+
+Роботу всіх кінцевих точок (`/api/workouts`, `/api/workouts/{id}`, `/api/summary`) та специфікації OpenAPI перевірено через інтерактивний інтерфейс Scalar (`/scalar`) і браузер: наявні записи повертаються у форматі JSON зі статусом `200 OK`, звертання за неіснуючим ідентифікатором повертає `404 Not Found`. Файл із прикладами HTTP-запитів `Workouts.http` підготовлено й додано до проєкту.
