@@ -1,0 +1,53 @@
+﻿<div class="card mb-3">
+    @if (!string.IsNullOrWhiteSpace(Caption))
+    {
+        <div class="card-header fw-semibold">
+            @Caption
+        </div>
+    }
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <h5 class="card-title mb-0">@Workout.Title</h5>
+            <span class="badge bg-primary">@Workout.Intensity</span>
+        </div>
+
+        <p class="card-text mb-1">
+            <strong>Дата:</strong> @Workout.PerformedOn.ToString("dd.MM.yyyy")
+        </p>
+        <p class="card-text mb-1">
+            <strong>Тривалість:</strong> @Workout.DurationMinutes хв
+        </p>
+
+        @if (ShowDetails)
+        {
+            <p class="card-text mb-1">
+                <strong>Розминка:</strong> @Workout.WarmupMinutes хв
+            </p>
+
+            @if (Workout.DistanceKm.HasValue)
+            {
+                <p class="card-text mb-1">
+                    <strong>Дистанція:</strong> @Workout.DistanceKm км
+                </p>
+            }
+
+            @if (!string.IsNullOrWhiteSpace(Workout.Notes))
+            {
+                <p class="card-text text-muted mt-2 mb-0">
+                    <strong>Нотатки:</strong> @Workout.Notes
+                </p>
+            }
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public Workout Workout { get; set; } = default!;
+
+    [Parameter]
+    public string? Caption { get; set; }
+
+    [Parameter]
+    public bool ShowDetails { get; set; } = true;
+}
