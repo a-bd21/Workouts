@@ -7,3 +7,37 @@ Workouts - Щоденник тренувань
 Особливість проєкту:
 
 У застосунку буде реалізовано контроль тижневої норми тренувального навантаження та автоматичне попередження про ризик перетренованості. Система порівнюватиме сумарну тривалість та обсяг тренувань поточного тижня із цільовим показником користувача і середнім обсягом за попередні тижні, сповіщаючи про недовиконання плану або надто різке зростання навантаження.
+
+	Діаграма класів
+```mermaid
+classDiagram
+    class Workout {
+        +int Id
+        +string Title
+        +DateOnly PerformedOn
+        +int DurationMinutes
+        +int WarmupMinutes
+        +decimal? DistanceKm
+        +WorkoutIntensity Intensity
+        +string? Notes
+        +int SportId
+        +int ExerciseId
+    }
+    class Sport {
+        +int Id
+        +string Name
+    }
+    class Exercise {
+        +int Id
+        +string Name
+    }
+    class WorkoutIntensity {
+        <<enumeration>>
+        Low
+        Moderate
+        High
+    }
+    Sport "1" --> "*" Workout
+    Exercise "1" --> "*" Workout
+    Workout --> WorkoutIntensity
+```

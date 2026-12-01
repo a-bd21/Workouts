@@ -26,6 +26,26 @@ else
                     <div class="alert alert-danger">@error</div>
                 }
                 <ValidationSummary role="alert"/>
+                <div class="mb-3">
+                <label for="sportid" class="form-label">Вид спорту:</label>
+                 <InputSelect id="sportid" @bind-Value="Workout.SportId" class="form-select">
+                 @foreach (var s in sports)
+                 {
+                       <option value="@s.Id">@s.Name</option>
+                 }
+                 </InputSelect>
+                 <ValidationMessage For="() => Workout.SportId" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                 <label for="exerciseid" class="form-label">Вправа:</label>
+                 <InputSelect id="exerciseid" @bind-Value="Workout.ExerciseId" class="form-select">
+                     @foreach (var e in exercises)
+                    {
+                        <option value="@e.Id">@e.Name</option>
+                    }
+                </InputSelect>
+                    <ValidationMessage For="() => Workout.ExerciseId" class="text-danger" />
+                </div>
                 <input type="hidden" name="Workout.Id" value="@Workout.Id" />
                 <div class="mb-3">
                     <label for="title" class="form-label">Title:</label>
@@ -84,15 +104,19 @@ else
     [SupplyParameterFromForm]
     private Workout? Workout { get; set; }
     private string? error;
+    private List<Sport> sports = new();
+    private List<Exercise> exercises = new();
 
     protected override async Task OnInitializedAsync()
     {
         using var context = DbFactory.CreateDbContext();
+        sports = await context.Sports.OrderBy(s => s.Name).ToListAsync();
+        exercises = await context.Exercises.OrderBy(e => e.Name).ToListAsync();
         Workout ??= await context.Workouts.FirstOrDefaultAsync(m => m.Id == Id);
 
         if (Workout is null)
         {
-            NavigationManager.NotFound();
+            NavigationManager.NavigateTo("notfound");
         }
     }
 

@@ -17,6 +17,38 @@ namespace Workouts.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "10.0.15");
 
+            modelBuilder.Entity("Workouts.Models.Exercise", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Exercises");
+                });
+
+            modelBuilder.Entity("Workouts.Models.Sport", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Sports");
+                });
+
             modelBuilder.Entity("Workouts.Models.Workout", b =>
                 {
                     b.Property<int>("Id")
@@ -29,6 +61,9 @@ namespace Workouts.Migrations
                     b.Property<int>("DurationMinutes")
                         .HasColumnType("INTEGER");
 
+                    b.Property<int>("ExerciseId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int>("Intensity")
                         .HasColumnType("INTEGER");
 
@@ -38,6 +73,9 @@ namespace Workouts.Migrations
 
                     b.Property<DateOnly>("PerformedOn")
                         .HasColumnType("TEXT");
+
+                    b.Property<int>("SportId")
+                        .HasColumnType("INTEGER");
 
                     b.Property<string>("Title")
                         .IsRequired()
@@ -49,10 +87,33 @@ namespace Workouts.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("ExerciseId");
+
+                    b.HasIndex("SportId");
+
                     b.HasIndex("Title", "PerformedOn")
                         .IsUnique();
 
                     b.ToTable("Workouts");
+                });
+
+            modelBuilder.Entity("Workouts.Models.Workout", b =>
+                {
+                    b.HasOne("Workouts.Models.Exercise", "Exercise")
+                        .WithMany()
+                        .HasForeignKey("ExerciseId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Workouts.Models.Sport", "Sport")
+                        .WithMany()
+                        .HasForeignKey("SportId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Exercise");
+
+                    b.Navigation("Sport");
                 });
 #pragma warning restore 612, 618
         }

@@ -25,4 +25,9 @@ public class Workout
 
     [StringLength(500, ErrorMessage = "Нотатки не можуть перевищувати 500 символів")]
     public string? Notes { get; set; }
+    public int SportId { get; set; }
+    public Sport? Sport { get; set; }
+
+    public int ExerciseId { get; set; }
+    public Exercise? Exercise { get; set; }
 }

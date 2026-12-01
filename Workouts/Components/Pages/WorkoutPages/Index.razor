@@ -14,7 +14,9 @@
     <a href="workouts/create">Create New</a>
 </p>
 
-<QuickGrid Class="table" Items="@context.Workouts.OrderBy(w => w.Id).Skip((CurrentPage - 1) * PageSize).Take(PageSize)">
+<QuickGrid Class="table" Items="@context.Workouts.Include(w => w.Sport).Include(w => w.Exercise).OrderBy(w => w.Id).Skip((CurrentPage - 1) * PageSize).Take(PageSize)">
+    <PropertyColumn Property="workout => workout.Sport!.Name" Title="Вид спорту" />
+    <PropertyColumn Property="workout => workout.Exercise!.Name" Title="Вправа" />
     <PropertyColumn Property="workout => workout.Title" />
     <PropertyColumn Property="workout => workout.PerformedOn" />
     <PropertyColumn Property="workout => workout.DurationMinutes" />

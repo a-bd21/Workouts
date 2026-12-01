@@ -12,6 +12,13 @@
         </div>
 
         <p class="card-text mb-1">
+            <strong>Вид спорту:</strong> @Workout.Sport?.Name
+        </p>
+        <p class="card-text mb-1">
+            <strong>Вправа:</strong> @Workout.Exercise?.Name
+        </p>
+
+        <p class="card-text mb-1">
             <strong>Дата:</strong> @Workout.PerformedOn.ToString("dd.MM.yyyy")
         </p>
         <p class="card-text mb-1">
