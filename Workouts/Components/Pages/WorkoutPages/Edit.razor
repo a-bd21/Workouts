@@ -1,4 +1,5 @@
 @page "/workouts/edit"
+@using Microsoft.Data.Sqlite
 @using Microsoft.EntityFrameworkCore
 @using Workouts.Models
 @inject IDbContextFactory<Workouts.Data.WorkoutsContext> DbFactory
@@ -20,6 +21,10 @@ else
         <div class="col-md-4">
             <EditForm method="post" Model="Workout" OnValidSubmit="UpdateWorkout" FormName="edit" Enhance>
                 <DataAnnotationsValidator />
+                @if (error is not null)
+                {
+                    <div class="alert alert-danger">@error</div>
+                }
                 <ValidationSummary role="alert"/>
                 <input type="hidden" name="Workout.Id" value="@Workout.Id" />
                 <div class="mb-3">
@@ -78,6 +83,7 @@ else
 
     [SupplyParameterFromForm]
     private Workout? Workout { get; set; }
+    private string? error;
 
     protected override async Task OnInitializedAsync()
     {
@@ -94,6 +100,14 @@ else
     // For more information, see https://learn.microsoft.com/aspnet/core/blazor/forms/#mitigate-overposting-attacks.
     private async Task UpdateWorkout()
     {
+        error = null;
+
+        if (Workout!.WarmupMinutes > Workout.DurationMinutes)
+        {
+            error = "Тривалість розминки не може перевищувати загальну тривалість тренування";
+            return;
+        }
+
         using var context = DbFactory.CreateDbContext();
         context.Attach(Workout!).State = EntityState.Modified;
 
@@ -105,12 +119,18 @@ else
         {
             if (!WorkoutExists(Workout!.Id))
             {
-                NavigationManager.NotFound();
+                NavigationManager.NavigateTo("notfound");
             }
             else
             {
                 throw;
             }
+        }
+        catch (DbUpdateException ex)
+            when (ex.InnerException is SqliteException { SqliteExtendedErrorCode: 2067 })
+        {
+            error = "Тренування з такою назвою та датою вже існує";
+            return;
         }
 
         NavigationManager.NavigateTo("/workouts");

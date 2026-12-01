@@ -1,5 +1,7 @@
 @page "/workouts/create"
 @using Microsoft.EntityFrameworkCore
+@using Microsoft.Data.Sqlite
+@using Microsoft.EntityFrameworkCore
 @using Workouts.Models
 @inject IDbContextFactory<Workouts.Data.WorkoutsContext> DbFactory
 @inject NavigationManager NavigationManager
@@ -15,6 +17,10 @@
         <EditForm method="post" Model="Workout" OnValidSubmit="AddWorkout" FormName="create" Enhance>
             <DataAnnotationsValidator />
             <ValidationSummary class="text-danger" role="alert"/>
+            @if (error is not null)
+            {
+                <div class="alert alert-danger">@error</div>
+            }
             <div class="mb-3">
                 <label for="title" class="form-label">Title:</label> 
                 <InputText id="title" @bind-Value="Workout.Title" class="form-control" /> 
@@ -67,15 +73,35 @@
 @code {
     [SupplyParameterFromForm]
     private Workout Workout { get; set; } = default!;
+    
+    private string? error;
 
     protected override void OnInitialized() => Workout ??= new();
 
-    // To protect from overposting attacks, see https://learn.microsoft.com/aspnet/core/blazor/forms/#mitigate-overposting-attacks.
     private async Task AddWorkout()
     {
+        error = null;
+
+        if (Workout.WarmupMinutes > Workout.DurationMinutes)
+        {
+            error = "Тривалість розминки не може перевищувати загальну тривалість тренування";
+            return;
+        }
+
         using var context = DbFactory.CreateDbContext();
         context.Workouts.Add(Workout);
-        await context.SaveChangesAsync();
+
+        try
+        {
+            await context.SaveChangesAsync();
+        }
+        catch (DbUpdateException ex)
+            when (ex.InnerException is SqliteException { SqliteExtendedErrorCode: 2067 })
+        {
+            error = "Тренування з такою назвою та датою вже існує";
+            return;
+        }
+
         NavigationManager.NavigateTo("/workouts");
     }
 }

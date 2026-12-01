@@ -13,5 +13,9 @@ public class WorkoutsContext : DbContext
     protected override void OnModelCreating(ModelBuilder b)
     {
         b.Entity<Workout>().Property(x => x.DistanceKm).HasConversion<double>();
+
+        b.Entity<Workout>()
+            .HasIndex(x => new { x.Title, x.PerformedOn })
+            .IsUnique();
     }
 }

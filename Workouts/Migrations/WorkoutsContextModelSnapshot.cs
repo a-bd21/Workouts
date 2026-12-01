@@ -33,6 +33,7 @@ namespace Workouts.Migrations
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("Notes")
+                        .HasMaxLength(500)
                         .HasColumnType("TEXT");
 
                     b.Property<DateOnly>("PerformedOn")
@@ -40,12 +41,16 @@ namespace Workouts.Migrations
 
                     b.Property<string>("Title")
                         .IsRequired()
+                        .HasMaxLength(150)
                         .HasColumnType("TEXT");
 
                     b.Property<int>("WarmupMinutes")
                         .HasColumnType("INTEGER");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("Title", "PerformedOn")
+                        .IsUnique();
 
                     b.ToTable("Workouts");
                 });
