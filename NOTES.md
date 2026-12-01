@@ -24,3 +24,11 @@
 
 -Напрямок зв'язків (`Sport` → `Workout` та `Exercise` → `Workout`): типи `Sport` (види спорту) та `Exercise` (вправи) є довідниками зі зв'язком «один до багатьох» (`1 : *`) щодо основного запису тренування `Workout`. Один вид спорту або одна вправа багаторазово використовуються в різних тренуваннях, тому зовнішні ключі (`SportId`, `ExerciseId`) зберігаються в таблиці `Workouts`, що забезпечує єдине написання назв для подальшого групування та аналітики.
 -Поведінка під час видалення (`DeleteBehavior.Restrict`): заборонено каскадне видалення записів довідників, якщо на них посилається хоча б одне тренування, щоб уникнути випадкової втрати історії занять.
+
+ ЛР 8 — Перевірка асинхронності доступу до даних
+
+Перевірено доступ до бази даних у всіх компонентах застосунку (пошук синхронних викликів `ToList(`, `First(`, `FirstOrDefault(`, `SaveChanges(`, `.Result`, `.Wait()` не виявив блокуючих операцій):
+-`Components/Pages/WorkoutPages/Index.razor` — завантаження довідників та відфільтрованого переліку тренувань у `OnInitializedAsync` і `LoadAsync` виконується асинхронно через `CreateDbContextAsync()` та `ToListAsync()`.
+-`Components/Pages/WorkoutPages/Create.razor` — завантаження довідників (`ToListAsync()`) та збереження нового запису (`SaveChangesAsync()`) виконано з `await`.
+-`Components/Pages/WorkoutPages/Edit.razor` — завантаження довідників, пошук запису (`FirstOrDefaultAsync()`) та збереження змін (`SaveChangesAsync()`) виконано асинхронно.
+-`Components/Pages/WorkoutPages/Details.razor` та `Delete.razor` — читання запису (`FirstOrDefaultAsync()`) і видалення (`SaveChangesAsync()`) виконуються асинхронно.

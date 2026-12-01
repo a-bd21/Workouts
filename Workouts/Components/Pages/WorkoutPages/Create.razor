@@ -115,6 +115,7 @@
             error = "Тривалість розминки не може перевищувати загальну тривалість тренування";
             return;
         }
+        Workout.TitleSearch = Workout.Title.ToLowerInvariant();
 
         using var context = DbFactory.CreateDbContext();
         context.Workouts.Add(Workout);

@@ -3,27 +3,52 @@
 @using Microsoft.AspNetCore.Components.QuickGrid
 @using Workouts.Models
 @using Workouts.Data
-@implements IAsyncDisposable
 @inject IDbContextFactory<Workouts.Data.WorkoutsContext> DbFactory
 
-<PageTitle>Index</PageTitle>
+<PageTitle>Тренування</PageTitle>
 
-<h1>Index</h1>
+<h1>Тренування</h1>
 
 <p>
-    <a href="workouts/create">Create New</a>
+    <a href="workouts/create" class="btn btn-success">Додати тренування</a>
 </p>
 
-<QuickGrid Class="table" Items="@context.Workouts.Include(w => w.Sport).Include(w => w.Exercise).OrderBy(w => w.Id).Skip((CurrentPage - 1) * PageSize).Take(PageSize)">
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-4">
+        <input name="search" value="@Search" class="form-control" placeholder="Пошук за назвою тренування..." />
+    </div>
+    <div class="col-md-3">
+        <select name="sportId" class="form-select">
+            <option value="">Усі види спорту</option>
+            @foreach (var s in sports)
+            {
+                <option value="@s.Id" selected="@(SportId == s.Id)">@s.Name</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-3">
+        <select name="sort" class="form-select">
+            <option value="">За назвою (А–Я)</option>
+            <option value="date" selected="@(Sort == "date")">За датою (новіші)</option>
+            <option value="duration" selected="@(Sort == "duration")">За тривалістю (довші)</option>
+            <option value="distance" selected="@(Sort == "distance")">За дистанцією (більші)</option>
+        </select>
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-primary">Шукати</button>
+        <a href="workouts" class="btn btn-outline-secondary">Скинути</a>
+    </div>
+</form>
+
+<QuickGrid Class="table" Items="@workouts.Skip((CurrentPage - 1) * PageSize).Take(PageSize).AsQueryable()">
+    <PropertyColumn Property="workout => workout.Title" Title="Назва" />
     <PropertyColumn Property="workout => workout.Sport!.Name" Title="Вид спорту" />
     <PropertyColumn Property="workout => workout.Exercise!.Name" Title="Вправа" />
-    <PropertyColumn Property="workout => workout.Title" />
-    <PropertyColumn Property="workout => workout.PerformedOn" />
-    <PropertyColumn Property="workout => workout.DurationMinutes" />
-    <PropertyColumn Property="workout => workout.WarmupMinutes" />
-    <PropertyColumn Property="workout => workout.DistanceKm" />
-    <PropertyColumn Property="workout => workout.Intensity" />
-    <PropertyColumn Property="workout => workout.Notes" />
+    <PropertyColumn Property="workout => workout.PerformedOn" Title="Дата" />
+    <PropertyColumn Property="workout => workout.DurationMinutes" Title="Тривалість, хв" />
+    <PropertyColumn Property="workout => workout.WarmupMinutes" Title="Розминка, хв" />
+    <PropertyColumn Property="workout => workout.DistanceKm" Title="Дистанція, км" />
+    <PropertyColumn Property="workout => workout.Intensity" Title="Інтенсивність" />
 
     <TemplateColumn Context="workout">
         <a href="@($"workouts/edit?id={workout.Id}")">Edit</a> |
@@ -32,32 +57,72 @@
     </TemplateColumn>
 </QuickGrid>
 
-<nav>
+<nav class="mt-3">
     @if (CurrentPage > 1)
     {
-        <a class="btn btn-outline-secondary" href="@($"workouts?page={CurrentPage - 1}")">Назад</a>
+        <a class="btn btn-outline-secondary" href="@($"workouts?page={CurrentPage - 1}&search={Search}&sportId={SportId}&sort={Sort}")">Назад</a>
     }
     <span class="mx-2">Сторінка @CurrentPage</span>
-    @if (context.Workouts.Count() > CurrentPage * PageSize)
+    @if (workouts.Count > CurrentPage * PageSize)
     {
-        <a class="btn btn-outline-secondary" href="@($"workouts?page={CurrentPage + 1}")">Далі</a>
+        <a class="btn btn-outline-secondary" href="@($"workouts?page={CurrentPage + 1}&search={Search}&sportId={SportId}&sort={Sort}")">Далі</a>
     }
 </nav>
 
 @code {
-    private WorkoutsContext context = default!;
-
     private const int PageSize = 10;
 
     [SupplyParameterFromQuery]
     public int? Page { get; set; }
 
+    [SupplyParameterFromQuery]
+    public string? Search { get; set; }
+
+    [SupplyParameterFromQuery]
+    public int? SportId { get; set; }
+
+    [SupplyParameterFromQuery]
+    public string? Sort { get; set; }
+
     private int CurrentPage => Page is > 0 ? Page.Value : 1;
 
-    protected override void OnInitialized()
+    private List<Workout> workouts = new();
+    private List<Sport> sports = new();
+
+    protected override async Task OnInitializedAsync()
     {
-        context = DbFactory.CreateDbContext();
+        await using var db = await DbFactory.CreateDbContextAsync();
+        sports = await db.Sports.OrderBy(s => s.Name).ToListAsync();
+        workouts = await LoadAsync();
     }
 
-    public async ValueTask DisposeAsync() => await context.DisposeAsync();
+    private async Task<List<Workout>> LoadAsync()
+    {
+        await using var db = await DbFactory.CreateDbContextAsync();
+        var q = db.Workouts
+            .Include(x => x.Sport)
+            .Include(x => x.Exercise)
+            .AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(Search))
+        {
+            var s = Search.ToLowerInvariant();
+            q = q.Where(x => x.TitleSearch.Contains(s));
+        }
+
+        if (SportId is int id)
+        {
+            q = q.Where(x => x.SportId == id);
+        }
+
+        q = Sort switch
+        {
+            "date" => q.OrderByDescending(x => x.PerformedOn),
+            "duration" => q.OrderByDescending(x => x.DurationMinutes),
+            "distance" => q.OrderByDescending(x => x.DistanceKm),
+            _ => q.OrderBy(x => x.Title)
+        };
+
+        return await q.ToListAsync();
+    }
 }
