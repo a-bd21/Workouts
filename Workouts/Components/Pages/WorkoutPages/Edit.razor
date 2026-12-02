@@ -1,3 +1,4 @@
+@inject ILogger<Edit> Logger
 @page "/workouts/edit"
 @using Microsoft.EntityFrameworkCore
 @using Microsoft.Data.Sqlite
@@ -12,7 +13,10 @@
 <hr />
 @if (Workout is null)
 {
-    <p><em>Завантаження...</em></p>
+    <div class="alert alert-warning">
+        Запис не знайдено — можливо, його видалено.
+        <a href="/workouts">До переліку</a>.
+    </div>
 }
 else
 {
@@ -115,10 +119,7 @@ else
         exercises = await context.Exercises.OrderBy(e => e.Name).ToListAsync();
         Workout ??= await context.Workouts.FirstOrDefaultAsync(m => m.Id == Id);
 
-        if (Workout is null)
-        {
-            NavigationManager.NavigateTo("notfound");
-        }
+        
     }
 
     private async Task UpdateWorkout()
@@ -139,6 +140,7 @@ else
         try
         {
             await context.SaveChangesAsync();
+            Logger.LogInformation("Змінено запис тренування {Id}", Workout!.Id);
         }
         catch (DbUpdateConcurrencyException)
         {

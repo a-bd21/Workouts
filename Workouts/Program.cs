@@ -15,13 +15,19 @@ builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
 builder.Services.AddDbContextFactory<WorkoutsContext>(o =>
-    o.UseSqlite("Data Source=workouts.db"));
+    o.UseSqlite(builder.Configuration.GetConnectionString("Default")));
 
 builder.Services.AddQuickGridEntityFrameworkAdapter();
 
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 builder.Services.AddOpenApi();
 var app = builder.Build();
+
+var factory = app.Services.GetRequiredService<IDbContextFactory<WorkoutsContext>>();
+await using (var db = await factory.CreateDbContextAsync())
+{
+    await db.Database.MigrateAsync();
+}
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())

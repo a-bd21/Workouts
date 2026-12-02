@@ -1,3 +1,4 @@
+@inject ILogger<Delete> Logger
 @page "/workouts/delete"
 @using Microsoft.EntityFrameworkCore
 @using Workouts.Models
@@ -10,11 +11,14 @@
 
 <div>
     <hr />
-    @if (workout is null)
-    {
-        <p><em>Завантаження...</em></p>
-    }
-    else
+   @if (workout is null)
+{
+    <div class="alert alert-warning">
+        Запис не знайдено — можливо, його видалено.
+        <a href="/workouts">До переліку</a>.
+    </div>
+}
+else
     {
         <h3>Видалити «@workout.Title»?</h3>
         <WorkoutCard Workout="workout" Caption="Перевірте запис перед видаленням" ShowDetails="false" />
@@ -39,10 +43,6 @@
             .Include(w => w.Exercise)
             .FirstOrDefaultAsync(m => m.Id == Id);
 
-        if (workout is null)
-        {
-            NavigationManager.NavigateTo("notfound");
-        }
     }
 
     private async Task DeleteWorkout()
@@ -50,6 +50,7 @@
         using var context = DbFactory.CreateDbContext();
         context.Workouts.Remove(workout!);
         await context.SaveChangesAsync();
+        Logger.LogInformation("Видалено запис тренування {Id}", workout!.Id);
         NavigationManager.NavigateTo("/workouts");
     }
 }

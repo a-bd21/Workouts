@@ -11,9 +11,12 @@
 <div>
     <hr />
     @if (workout is null)
-    {
-        <p><em>Завантаження...</em></p>
-    }
+{
+    <div class="alert alert-warning">
+        Запис не знайдено — можливо, його видалено.
+        <a href="/workouts">До переліку</a>.
+    </div>
+}
     else
     {
         <WorkoutCard Workout="workout" Caption="Подробиці тренування" />
@@ -38,9 +41,6 @@
             .Include(w => w.Exercise)
             .FirstOrDefaultAsync(m => m.Id == Id);
 
-        if (workout is null)
-        {
-            NavigationManager.NavigateTo("notfound");
-        }
+        
     }
 }

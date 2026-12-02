@@ -1,3 +1,4 @@
+@inject IConfiguration Config
 @page "/workouts"
 @using Microsoft.EntityFrameworkCore
 @using Microsoft.AspNetCore.Components.QuickGrid
@@ -87,7 +88,7 @@ else
 }
 
 @code {
-    private const int PageSize = 10;
+    private int PageSize => Config.GetValue<int>("Workouts:PageSize");
 
     [SupplyParameterFromQuery(Name = "saved")]
     public bool Saved { get; set; }
